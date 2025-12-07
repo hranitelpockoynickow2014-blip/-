@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кого выберешь?</title>
+<style>
+  :root{--card-bg:#fff;--accent:#ff7ab6;--muted:#555;}
+  body{font-family:Inter,Arial,Helvetica,sans-serif;margin:0;background:linear-gradient(135deg,#f8f2ff,#e8f9ff);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .wrap{width:100%;max-width:980px;}
+  header{text-align:center;margin-bottom:18px;}
+  h1{margin:0;font-size:28px;color:#222;}
+  p.lead{margin:6px 0 18px;color:var(--muted);}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;justify-content:center;}
+  .card{background:var(--card-bg);border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,0.12);text-align:center;cursor:pointer;transition:transform .18s ease, box-shadow .18s; display: flex; flex-direction: column;}
+  .card:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(0,0,0,0.16);}
+  .thumb{width:100%;height:220px;object-fit:cover;border-radius:10px;}
+  .name{margin:10px 0 6px;font-weight:700;}
+  .type{color:var(--muted);font-size:14px;margin-bottom:8px;}
+  .choose-btn{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700; margin-top: auto;}
+  @media (max-width:520px){ .thumb{height:160px} h1{font-size:20px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Кого выберешь сегодня?</h1>
+    <p class="lead">Случайная пара — кликни на понравившуюся, и ты перейдёшь дальше.</p>
+  </header>
+
+  <main id="main" class="grid">
+    <!-- cards injected here -->
+  </main>
+</div>
+
+<script>
+// Данные из data.json встроены напрямую
+const girlsData = [
+  {
+    "id": "br1",
+    "name": "Брюнетка Аня",
+    "img": "https://i.imgur.com/UDJ3dVZ.jpeg",
+    "link": "https://example.com/br1",
+    "type": "brunette"
+  },
+  {
+    "id": "bl1",
+    "name": "Блондинка Лена",
+    "img": "https://i.imgur.com/Cx2yT6p.jpeg",
+    "link": "https://example.com/bl1",
+    "type": "blonde"
+  },
+  {
+    "id": "br2",
+    "name": "Брюнетка Ира",
+    "img": "https://i.imgur.com/wtWKg1b.jpeg",
+    "link": "https://example.com/br2",
+    "type": "brunette"
+  },
+  {
+    "id": "bl2",
+    "name": "Блондинка Оля",
+    "img": "https://i.imgur.com/cn8pwsh.jpeg",
+    "link": "https://example.com/bl2",
+    "type": "blonde"
+  },
+  {
+    "id": "br3",
+    "name": "Брюнетка Маша",
+    "img": "https://i.imgur.com/7Y3QYQm.jpeg",
+    "link": "https://example.com/br3",
+    "type": "brunette"
+  },
+  {
+    "id": "bl3",
+    "name": "Блондинка Света",
+    "img": "https://i.imgur.com/9z8k1bL.jpeg",
+    "link": "https://example.com/bl3",
+    "type": "blonde"
+  },
+  {
+    "id": "br4",
+    "name": "Брюнетка Клара",
+    "img": "https://i.imgur.com/1Q9Z1bK.jpeg",
+    "link": "https://example.com/br4",
+    "type": "brunette"
+  },
+  {
+    "id": "bl4",
+    "name": "Блондинка Ника",
+    "img": "https://i.imgur.com/2VqG6wK.jpeg",
+    "link": "https://example.com/bl4",
+    "type": "blonde"
+  },
+  {
+    "id": "br5",
+    "name": "Брюнетка Юля",
+    "img": "https://i.imgur.com/3fK7bS1.jpeg",
+    "link": "https://example.com/br5",
+    "type": "brunette"
+  },
+  {
+    "id": "bl5",
+    "name": "Блондинка Ася",
+    "img": "https://i.imgur.com/4hK8pTt.jpeg",
+    "link": "https://example.com/bl5",
+    "type": "blonde"
+  },
+  {
+    "id": "br6",
+    "name": "Брюнетка Инна",
+    "img": "https://i.imgur.com/5gL9pUv.jpeg",
+    "link": "https://example.com/br6",
+    "type": "brunette"
+  },
+  {
+    "id": "bl6",
+    "name": "Блондинка Рита",
+    "img": "https://i.imgur.com/6hM0qWx.jpeg",
+    "link": "https://example.com/bl6",
+    "type": "blonde"
+  }
+];
+
+async function getGirls(){ 
+  // Эмуляция асинхронного запроса, просто возвращаем массив
+  return Promise.resolve(girlsData);
+}
+
+function pickTwo(arr){
+  if(!arr || arr.length < 2) return arr;
+  const first = arr[Math.floor(Math.random()*arr.length)];
+  let second;
+  while(true){
+    second = arr[Math.floor(Math.random()*arr.length)];
+    if(second.id !== first.id) break;
+  }
+  return [first, second];
+}
+
+function createCard(girl){
+  const d = document.createElement('div');
+  d.className = 'card';
+  // Добавляем обработчик клика на саму карточку для удобства
+  d.onclick = (e) => {
+      // Если клик не по кнопке, переходим по ссылке
+      if(e.target.tagName !== 'A') {
+          window.open(girl.link, '_blank');
+      }
+  };
+  
+  d.innerHTML = `
+    <img class="thumb" src="${girl.img}" alt="${girl.name}" loading="lazy">
+    <div class="name">${girl.name}</div>
+    <div class="type">${'{BR_TYPE}'}</div>
+    <a class="choose-btn" href="${girl.link}" target="_blank" rel="nofollow noopener">Выбрать</a>
+  `;
+  // replace placeholder
+  d.innerHTML = d.innerHTML.replace('{BR_TYPE}', girl.type === 'brunette' ? 'Брюнетка' : 'Блондинка');
+  return d;
+}
+
+async function render(){
+  const arr = await getGirls();
+  const [a,b] = pickTwo(arr);
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  main.appendChild(createCard(a));
+  main.appendChild(createCard(b));
+}
+
+window.addEventListener('load', render);
+</script>
+</body>
+</html>
